@@ -11,20 +11,21 @@ query representations change when the question is used **raw**, **rewritten auto
 | Notebook | What it does |
 |---|---|
 | [`preprocessing_CANARD.ipynb`](preprocessing_CANARD.ipynb) | Prepares [CANARD](https://sites.google.com/view/qanta/projects/canard) (question-in-context rewriting) as in the CoSPLADE paper, eq. 3 and 4: the history of the conversation, the question and its rewrite |
-| [`SPLADE.ipynb`](SPLADE.ipynb) | Encodes the queries of [TREC CAsT 2020](https://ir-datasets.com/trec-cast.html#trec-cast/v1/2020) with a pretrained SPLADE model from Hugging Face. Each utterance is encoded three ways: raw, automatically rewritten and manually rewritten |
+| [`SPLADE.ipynb`](SPLADE.ipynb) | Encodes the queries of [TREC CAsT 2020](https://ir-datasets.com/trec-cast.html#trec-cast/v1/2020) with the pretrained `naver/splade-cocondenser-selfdistil` model from Hugging Face. Each utterance is encoded three ways: raw, automatically rewritten and manually rewritten |
 | [`SPLADE test.ipynb`](SPLADE%20test.ipynb) | A small walkthrough of how SPLADE turns text into weighted vocabulary terms |
 
 The output in [`SPLADE_embeddings/`](SPLADE_embeddings) holds one query per line as
 `topic_turn<TAB>expanded terms`. Terms are repeated in proportion to their SPLADE weight, the "pseudo-document"
-format that lets a standard inverted index (Anserini/Lucene) search with learned sparse weights. `N1` and `N100`
-are two settings of that quantization.
+format that lets a standard inverted index (Anserini/Lucene) search with learned sparse weights. Each term is repeated
+`round(weight × N)` times, with `N = 1` (`N1`, only the strongest terms survive) or `N = 100` (`N100`, close to
+the full weights).
 
 ```text
 81_2    it now now because work work why really working working works stop stop currently stopped stopped problem ...
 ```
 
-You can see the expansion at work: *"why did it stop working?"* gains terms like `problem`, `failed`, `crash`,
-`fix` and `error`, which never appear in the question.
+You can see the expansion at work: besides the words of the question itself, SPLADE adds related terms such as
+`problem`, `failed`, `crash`, `fix` and `error`.
 
 ## Run it
 
